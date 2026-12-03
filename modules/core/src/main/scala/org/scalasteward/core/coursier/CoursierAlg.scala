@@ -50,17 +50,22 @@ object CoursierAlg {
       s"(+https://github.com/coursier) Scala-Steward/${majorMinorVersion(BuildInfo.version)} " +
       s"(+${BuildInfo.gitHubUrl})"
 
-  def create[F[_]](implicit
+  def create[F[_]](classLoaders: List[ClassLoader])(implicit
       logger: Logger[F],
       parallel: Parallel[F],
       F: Async[F]
   ): CoursierAlg[F] = {
     val fetch: Fetch[F] =
-      Fetch[F](FileCache[F](CacheDefaults.location).withUserAgent(userAgent))
+      Fetch[F](
+        FileCache[F](CacheDefaults.location)
+          .withUserAgent(userAgent)
+          .withClassLoaders(classLoaders)
+      )
 
     val cacheNoTtl: FileCache[F] =
       FileCache[F](CacheDefaults.location)
         .withUserAgent(userAgent)
+        .withClassLoaders(classLoaders)
         .copy(ttl = None, cachePolicies = List(CachePolicy.Update))
 
     new CoursierAlg[F] {

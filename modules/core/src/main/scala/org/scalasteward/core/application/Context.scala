@@ -32,7 +32,7 @@ import org.scalasteward.core.buildtool.mill.MillAlg
 import org.scalasteward.core.buildtool.sbt.SbtAlg
 import org.scalasteward.core.buildtool.scalacli.ScalaCliAlg
 import org.scalasteward.core.client.ClientConfiguration
-import org.scalasteward.core.coursier.{CoursierAlg, VersionsCache}
+import org.scalasteward.core.coursier.{CoursierAlg, CoursierDependenciesFetchAlg, VersionsCache}
 import org.scalasteward.core.data.Repo
 import org.scalasteward.core.edit.EditAlg
 import org.scalasteward.core.edit.hooks.HookExecutor
@@ -145,6 +145,9 @@ object Context {
     implicit val forgeAuthAlg: ForgeAuthAlg[F] = ForgeAuthAlg.create[F](config)
     for {
       _ <- F.unit
+      coursierClassLoader <- CoursierDependenciesFetchAlg
+        .create[F]
+        .classLoader(config.coursierDependencies)
       artifactMigrationsLoader0 = new ArtifactMigrationsLoader[F]
       artifactMigrationsFinder0 <- artifactMigrationsLoader0.createFinder(config.artifactCfg)
       scalafixMigrationsLoader0 = new ScalafixMigrationsLoader[F]
@@ -191,7 +194,7 @@ object Context {
         new OsvCache[F](config.cacheTtl, osvIdsStore, osvVulnerabilityStore)
       implicit val vulnerabilityCheckAlg: VulnerabilityCheckAlg[F] =
         new VulnerabilityCheckAlg[F](config.enableVulnerabilityCheck)
-      implicit val coursierAlg: CoursierAlg[F] = CoursierAlg.create[F]
+      implicit val coursierAlg: CoursierAlg[F] = CoursierAlg.create[F](coursierClassLoader :: Nil)
       implicit val filterAlg: FilterAlg[F] = new FilterAlg[F]
       implicit val pullRequestRepository: PullRequestRepository[F] =
         new PullRequestRepository[F](pullRequestsStore)

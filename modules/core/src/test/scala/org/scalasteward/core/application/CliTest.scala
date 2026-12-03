@@ -253,6 +253,23 @@ class CliTest extends FunSuite {
     assertEquals(obtained.osvApiHost, uri"https://osv.example.com")
   }
 
+  test("parseArgs: --coursier-dependencies") {
+    val params = minimumRequiredParams ++ List(
+      List("--coursier-dependencies", "io.github.987nabil:gar-coursier_2.13:1.1"),
+      List("--coursier-dependencies", "org:other:2.0")
+    )
+    val Success(Usage.Regular(obtained)) = Cli.parseArgs(params.flatten): @unchecked
+    assertEquals(
+      obtained.coursierDependencies,
+      List("io.github.987nabil:gar-coursier_2.13:1.1", "org:other:2.0")
+    )
+  }
+
+  test("parseArgs: no coursier dependencies by default") {
+    val Success(Usage.Regular(obtained)) = Cli.parseArgs(minimumRequiredParams.flatten): @unchecked
+    assertEquals(obtained.coursierDependencies, List.empty[String])
+  }
+
   test("parseArgs: exit code policy: default") {
     val Success(Usage.Regular(obtained)) = Cli.parseArgs(minimumRequiredParams.flatten): @unchecked
     assert(obtained.exitCodePolicy == SuccessOnlyIfAllReposSucceed)

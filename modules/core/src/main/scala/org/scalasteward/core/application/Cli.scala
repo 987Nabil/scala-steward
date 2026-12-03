@@ -343,6 +343,13 @@ object Cli {
     option[Uri]("osv-api-host", s"API URL of OSV; default: $default").withDefault(default)
   }
 
+  private val coursierDependencies: Opts[List[String]] =
+    options[String](
+      "coursier-dependencies",
+      "Additional coursier dependencies in the format <groupId>:<artifactId>:<version>, " +
+        s"i.e. additional URL handlers. $multiple"
+    ).orEmpty
+
   private val regular: Opts[Usage] = (
     workspace,
     reposFiles,
@@ -364,7 +371,8 @@ object Cli {
     refreshBackoffPeriod,
     exitCodePolicy,
     enableVulnerabilityCheck,
-    osvApiHost
+    osvApiHost,
+    coursierDependencies
   ).mapN(Config.apply).map(Usage.Regular.apply)
 
   private val validateRepoConfig: Opts[Usage] =

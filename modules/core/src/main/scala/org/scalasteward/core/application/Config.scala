@@ -66,7 +66,8 @@ final case class Config(
     refreshBackoffPeriod: FiniteDuration,
     exitCodePolicy: ExitCodePolicy,
     enableVulnerabilityCheck: Boolean,
-    osvApiHost: Uri
+    osvApiHost: Uri,
+    coursierDependencies: List[String]
 ) {
   def forgeSpecificCfg: ForgeSpecificCfg =
     forgeCfg.tpe match {
